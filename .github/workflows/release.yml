@@ -1,0 +1,38 @@
+name: Release
+
+# v* タグを push すると、zip を作って GitHub Release に添付する。
+#   git tag v1.0.0 && git push origin v1.0.0
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate manifest.json
+        run: python3 -c "import json; json.load(open('manifest.json')); print('manifest.json OK')"
+
+      - name: Check JS syntax
+        run: |
+          node --check background.js
+          node --check options.js
+
+      - name: Package extension
+        run: bash scripts/build.sh
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/*.zip \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "TabReaper ${GITHUB_REF_NAME}
+
+          zip をダウンロードして解凍し、chrome://extensions →「パッケージ化されていない拡張機能を読み込む」で読み込んでください。"

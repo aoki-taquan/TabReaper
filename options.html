@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TabReaper 設定</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        max-width: 560px;
+        margin: 32px auto;
+        padding: 0 20px;
+        line-height: 1.6;
+      }
+      h1 {
+        font-size: 20px;
+        margin-bottom: 4px;
+      }
+      .desc {
+        color: #888;
+        font-size: 13px;
+        margin-top: 0;
+      }
+      .field {
+        margin: 20px 0;
+      }
+      label {
+        font-weight: 600;
+        display: block;
+        margin-bottom: 6px;
+      }
+      .hint {
+        font-weight: 400;
+        color: #888;
+        font-size: 12px;
+        margin-top: 4px;
+      }
+      input[type="number"] {
+        width: 100px;
+        padding: 6px 8px;
+        font-size: 14px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 110px;
+        padding: 8px;
+        font-size: 13px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        box-sizing: border-box;
+      }
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .checkbox-row label {
+        margin: 0;
+        font-weight: 400;
+      }
+      button {
+        padding: 8px 18px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      #status {
+        margin-left: 12px;
+        color: #2e9e44;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>TabReaper 設定</h1>
+    <p class="desc">
+      最後に見てから一定時間経過したタブを自動で閉じます。音が出ているタブ・未保存変更で警告が出るタブ・アクティブなタブは閉じません。
+    </p>
+
+    <div class="field">
+      <label for="timeout">タイムアウト(分)</label>
+      <input type="number" id="timeout" min="1" max="1440" step="1" />
+      <div class="hint">この時間そのタブを見ていなければ閉じます。</div>
+    </div>
+
+    <div class="field">
+      <label for="interval">チェック間隔(分)</label>
+      <input type="number" id="interval" min="1" max="60" step="1" />
+      <div class="hint">判定を実行する間隔。短いほど追従が速く、わずかに負荷が増えます。</div>
+    </div>
+
+    <div class="field">
+      <div class="checkbox-row">
+        <input type="checkbox" id="excludePinned" />
+        <label for="excludePinned">ピン留めタブは閉じない</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="checkbox-row">
+        <input type="checkbox" id="reapBackgroundWindows" />
+        <label for="reapBackgroundWindows"
+          >バックグラウンドウィンドウのアクティブタブも閉じる</label
+        >
+      </div>
+      <div class="hint">
+        ONにすると、今見ているウィンドウ以外のアクティブタブも放置されれば閉じます。放置されたウィンドウは丸ごと閉じることがあります。常に保護されるのは今見ているタブだけです。
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="domains">除外ドメイン(1行に1つ)</label>
+      <textarea
+        id="domains"
+        placeholder="localhost&#10;docs.google.com&#10;example.com"
+      ></textarea>
+      <div class="hint">
+        ここに書いたドメイン(およびそのサブドメイン)は絶対に閉じません。
+      </div>
+    </div>
+
+    <div class="field">
+      <button id="save">保存</button>
+      <span id="status"></span>
+    </div>
+
+    <script src="options.js"></script>
+  </body>
+</html>

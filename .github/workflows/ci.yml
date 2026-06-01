@@ -1,0 +1,35 @@
+name: CI
+
+# push / PR ごとに検証し、いつでも落とせる zip を Artifact として残す。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate manifest.json
+        run: python3 -c "import json; json.load(open('manifest.json')); print('manifest.json OK')"
+
+      - name: Check JS syntax
+        run: |
+          node --check background.js
+          node --check options.js
+
+      - name: Package extension
+        run: bash scripts/build.sh
+
+      - name: Upload zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TabReaper-extension
+          path: dist/*.zip
+          if-no-files-found: error
