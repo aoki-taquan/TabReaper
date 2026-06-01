@@ -311,6 +311,10 @@ async function closeTabSafely(tabId) {
     const focused = await getFocusedWindowId();
     if (focused !== NONE && tab.windowId === focused) return;
   }
+  // ブラウザが意図せず終了するのを防ぐ: 全体で残りタブが1枚なら閉じない。
+  // (ウィンドウ単位の丸ごと閉鎖は許容するが、最後の1枚=Chrome 終了は防ぐ)
+  const all = await chrome.tabs.query({});
+  if (all.length <= 1) return;
   try {
     await chrome.tabs.remove(tabId);
   } catch {
