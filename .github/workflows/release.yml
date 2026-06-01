@@ -36,7 +36,7 @@ jobs:
         run: bash scripts/build.sh
 
       - name: Verify zip layout
-        run: unzip -l dist/*.zip | grep -q 'TabReaper/manifest.json$'
+        run: unzip -l dist/*.zip | grep -qE '(^| )TabReaper/manifest\.json$'
 
       - name: Write release notes
         run: |
