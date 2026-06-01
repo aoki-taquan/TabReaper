@@ -19,6 +19,14 @@ jobs:
       - name: Validate manifest.json
         run: python3 -c "import json; json.load(open('manifest.json')); print('manifest.json OK')"
 
+      - name: Verify tag matches manifest version
+        run: |
+          MV="v$(node -p "require('./manifest.json').version")"
+          if [ "$MV" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match manifest version $MV"
+            exit 1
+          fi
+
       - name: Check JS syntax
         run: |
           node --check background.js
@@ -27,12 +35,18 @@ jobs:
       - name: Package extension
         run: bash scripts/build.sh
 
+      - name: Verify zip layout
+        run: unzip -l dist/*.zip | grep -q ' manifest.json$'
+
+      - name: Write release notes
+        run: |
+          {
+            echo "TabReaper ${GITHUB_REF_NAME}"
+            echo
+            echo "zip をダウンロードして解凍し、chrome://extensions →「パッケージ化されていない拡張機能を読み込む」で読み込んでください。"
+          } > release-notes.md
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "${GITHUB_REF_NAME}" dist/*.zip \
-            --title "${GITHUB_REF_NAME}" \
-            --notes "TabReaper ${GITHUB_REF_NAME}
-
-          zip をダウンロードして解凍し、chrome://extensions →「パッケージ化されていない拡張機能を読み込む」で読み込んでください。"
+        run: gh release create "${GITHUB_REF_NAME}" dist/*.zip --title "${GITHUB_REF_NAME}" --notes-file release-notes.md

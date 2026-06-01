@@ -27,6 +27,9 @@ jobs:
       - name: Package extension
         run: bash scripts/build.sh
 
+      - name: Verify zip layout
+        run: unzip -l dist/*.zip | grep -q ' manifest.json$'
+
       - name: Upload zip artifact
         uses: actions/upload-artifact@v4
         with:
