@@ -396,6 +396,21 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   }
 });
 
+// スリープ/ロックからの復帰時の取りこぼし対策。
+// MV3 の periodic alarm は OS スリープ中に停止し、復帰後の再開が不安定で
+// (特に長時間スリープ)、次の発火まで sweep が走らないことがある。
+// idle が active に戻った瞬間に alarm を貼り直し、sweep を即時実行して回収する。
+// idle/locked からの復帰はいずれも "active" として通知される。
+chrome.idle.onStateChanged.addListener((state) => {
+  if (state !== "active") return;
+  ensureAlarm().catch((err) =>
+    console.error("[TabReaper] ensureAlarm (idle) failed:", err)
+  );
+  sweep().catch((err) =>
+    console.error("[TabReaper] sweep (idle) failed:", err)
+  );
+});
+
 // 設定変更を即時反映(チェック間隔が変わったらアラーム再作成)
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.settings) {
