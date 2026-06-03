@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "TabReaper",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "最後に見てから一定時間経過したタブを自動で閉じます。音が出ているタブや、未保存変更で閉じる際に警告が出るタブは閉じません。",
-  "permissions": ["tabs", "scripting", "storage", "alarms"],
+  "permissions": ["tabs", "scripting", "storage", "alarms", "idle"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"
